@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💙 приглашение</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at bottom, #0a0f2c, #000);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* ⭐ звезды */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    opacity: 0.6;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+.container {
+    z-index: 2;
+    position: relative;
+}
+
+/* 🦝 SVG енот */
+#raccoon {
+    width: 180px;
+    margin-bottom: 15px;
+    transition: transform .4s;
+}
+
+.happy {
+    animation: bounce 0.6s infinite alternate;
+}
+
+@keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+}
+
+h1 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 12px 22px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    background: rgba(120,160,255,0.25);
+    color: white;
+    transition: .3s;
+    margin: 5px;
+}
+
+button:hover {
+    transform: scale(1.1);
+    background: rgba(120,160,255,0.5);
+}
+
+/* ❌ убегающие */
+.no {
+    position: fixed;
+    transition: top .25s, left .25s;
+}
+
+/* финал */
+.final {
+    font-size: 26px;
+    text-shadow: 0 0 15px #6aa8ff;
+}
+
+/* 💙 сердечки */
+.heart {
+    position: fixed;
+    bottom: 0;
+    color: pink;
+    animation: float 3s linear forwards;
+}
+
+@keyframes float {
+    to {
+        transform: translateY(-100vh);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<div class="container">
+    
+    <!-- 🦝 ЕНОТ (SVG — всегда работает) -->
+    <div id="raccoon">
+        <svg viewBox="0 0 200 200" width="180">
+            <ellipse cx="100" cy="110" rx="60" ry="50" fill="#555"/>
+            <ellipse cx="65" cy="70" rx="20" ry="25" fill="#444"/>
+            <ellipse cx="135" cy="70" rx="20" ry="25" fill="#444"/>
+            <circle cx="85" cy="110" r="8" fill="white"/>
+            <circle cx="115" cy="110" r="8" fill="white"/>
+            <circle cx="85" cy="110" r="4"/>
+            <circle cx="115" cy="110" r="4"/>
+            <path d="M95 125 Q100 130 105 125" stroke="black" stroke-width="2" fill="none"/>
+        </svg>
+    </div>
+
+    <h1 id="text">Пойдешь со мной на свидание?</h1>
+
+    <div id="buttons">
+        <button onclick="next()">Да</button>
+        <button class="no">Нет</button>
+    </div>
+</div>
+
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5f6f0f7b47.mp3?filename=romantic-ambient-110397.mp3">
+</audio>
+
+<script>
+let step = 0;
+
+const questions = [
+    ["Пойдешь со мной на свидание?", "Да", "Нет"],
+    ["Зайдешь за мной?", "Обязательно", "Не-а"],
+    ["Кушац планируется?", "Без этого никак", "На диете"]
+];
+
+const text = document.getElementById("text");
+const music = document.getElementById("music");
+
+let musicStarted = false;
+
+/* ⭐ звезды */
+for(let i=0;i<80;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.top=Math.random()*100+"%";
+    s.style.left=Math.random()*100+"%";
+    s.style.animationDuration=(1+Math.random()*2)+"s";
+    document.body.appendChild(s);
+}
+
+/* 🎵 музыка */
+document.body.addEventListener("click", ()=>{
+    if(!musicStarted){
+        music.play().catch(()=>{});
+        musicStarted = true;
+    }
+});
+
+/* 🏃 универсальное убегание ВСЕХ "no" */
+function runAway(btn){
+    const x = Math.random()*(window.innerWidth-120);
+    const y = Math.random()*(window.innerHeight-60);
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+}
+
+/* делегирование (работает даже после пересоздания кнопок) */
+document.addEventListener("mouseover", (e)=>{
+    if(e.target.classList.contains("no")){
+        runAway(e.target);
+    }
+});
+document.addEventListener("touchstart", (e)=>{
+    if(e.target.classList.
+       contains("no")){
+        runAway(e.target);
+    }
+});
+
+/* ➡️ шаги */
+function next(){
+    if(navigator.vibrate) navigator.vibrate(100);
+
+    step++;
+
+    if(step < questions.length){
+        text.innerText = questions[step][0];
+
+        document.getElementById("buttons").innerHTML = `
+            <button onclick="next()">${questions[step][1]}</button>
+            <button class="no">${questions[step][2]}</button>
+        `;
+    } else {
+        finish();
+    }
+}
+
+/* 💙 финал */
+function finish(){
+    text.innerText = "договорились, клолик 💙";
+    text.classList.add("final");
+
+    document.getElementById("buttons").innerHTML = "";
+
+    document.getElementById("raccoon").innerHTML = `
+        <svg viewBox="0 0 200 200" width="180">
+            <ellipse cx="100" cy="110" rx="60" ry="50" fill="#7a4cff"/>
+            <circle cx="85" cy="110" r="8" fill="white"/>
+            <circle cx="115" cy="110" r="8" fill="white"/>
+            <circle cx="85" cy="110" r="4"/>
+            <circle cx="115" cy="110" r="4"/>
+            <path d="M95 125 Q100 135 105 125" stroke="white" stroke-width="3" fill="none"/>
+        </svg>
+    `;
+
+    setInterval(()=>{
+        let h=document.createElement("div");
+        h.className="heart";
+        h.innerText="💙";
+        h.style.left=Math.random()*100+"vw";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),3000);
+    },200);
+}
+</script>
+
+</body>
+</html>
